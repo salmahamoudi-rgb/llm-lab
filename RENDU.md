@@ -10,61 +10,61 @@ Dépôt : https://github.com/salmahamoudi-rgb/llm-lab
 
 Vérification que le compte est propre : numéro de compte, pile `llm-lab` inexistante, aucun dépôt ECR.
 
-![Étape 1 : vérification](captures/01-etape1-verification.png)
+![Étape 1 : vérification](01-etape1-verification.png)
 
 ## Étape 2 — Lab 4 : CloudFormation
 
 Sortie de `describe-stacks` :
 
-![Étape 2 : sortie de la pile](captures/02-etape2-pile.png)
+![Étape 2 : sortie de la pile](02-etape2-pile.png)
 
 L'interface répond à une question :
 
-![Étape 2 : première réponse](captures/03-etape2-chat.png)
+![Étape 2 : première réponse](03-etape2-chat.png)
 
 ## Étape 3 — Lab 5 : le pipeline CI/CD
 
 Exécution rouge de la tâche 4 (`MAX_CARACTERES` passé à 400000) : `test` échoue, `deploy` est ignoré, et la version en service ne change pas.
 
-![Étape 3 : test en échec](captures/04-etape3-test-rouge.png)
+![Étape 3 : test en échec](04-etape3-test-rouge.png)
 
 Historique de l'onglet Actions :
 
-![Étape 3 : historique](captures/05-etape3-actions.png)
+![Étape 3 : historique](05-etape3-actions.png)
 
 ## Étape 4 — Lab 6 : le modèle affiné
 
 L'assistant `eps-assistant` donne la bonne adresse de l'école :
 
-![Étape 4 : modèle affiné](captures/06-etape4-chat.png)
+![Étape 4 : modèle affiné](06-etape4-chat.png)
 
 Rappel moyen sur 5 questions : 40,7 % pour `llama3.2:3b` (0 réponse sur 5 à plus de 80 %), et 100 % pour `eps-assistant` (5 sur 5).
 
-![Étape 4 : rappels](captures/07-etape4-rappel.png)
+![Étape 4 : rappels](07-etape4-rappel.png)
 
 ## Étape 5 — Lab 7 : la recherche documentaire (RAG)
 
 Une réponse avec sa ligne « Sources » :
 
-![Étape 5 : réponse avec sources](captures/19-etape5-sources.png)
+![Étape 5 : réponse avec sources](19-etape5-sources.png)
 
 Rappels avec et sans RAG, sur 5 questions. Le modèle affiné en service, `mon-assistant:v2`, obtient 100 % avec et sans RAG. La mesure du modèle d'origine `llama3.2:3b` sans RAG a été interrompue par un redémarrage de l'application. Pour comparaison, ce modèle obtenait 40,7 % à l'étape 4, interrogé directement dans Ollama, sans RAG.
 
-![Étape 5 : quatre rappels](captures/20-etape5-rappels.png)
+![Étape 5 : quatre rappels](20-etape5-rappels.png)
 
 Après l'ajout du paragraphe « Événements » dans `app/connaissances.md`, l'assistant connaît la session TEF Canada, sans aucun réentraînement. Ici, c'est même le modèle d'origine `llama3.2:3b` qui répond, grâce au passage [54] :
 
-![Étape 5 : session TEF](captures/21-etape5-tef.png)
+![Étape 5 : session TEF](21-etape5-tef.png)
 
 ---
 
 ## Partie 1 — Registre de modèles dans S3
 
-![Partie 1 : versionnage activé](captures/08-partie1-versioning.png)
+![Partie 1 : versionnage activé](08-partie1-versioning.png)
 
 ## Partie 2 — Version v1 publiée
 
-![Partie 2 : contenu du registre](captures/09-partie2-s3.png)
+![Partie 2 : contenu du registre](09-partie2-s3.png)
 
 ## Partie 4 — Questions sur le script de déploiement
 
@@ -82,29 +82,29 @@ Plusieurs versions peuvent coexister dans Ollama sans s'écraser. On sait exacte
 
 ## Partie 5 — Le pipeline déploie v1
 
-![Partie 5 : étape Déployer le modèle](captures/10-partie5-deploiement-v1.png)
+![Partie 5 : étape Déployer le modèle](10-partie5-deploiement-v1.png)
 
-![Partie 5 : interface avec eps-assistant:v1](captures/11-partie5-interface-v1.png)
+![Partie 5 : interface avec eps-assistant:v1](11-partie5-interface-v1.png)
 
 ## Partie 6 — Version v2 publiée
 
 Voie choisie : **voie B**, le modèle Colab de l'enseignant, publié sous le nom `mon-assistant`, version `v2`.
 
-![Partie 6 : v1 et v2 dans le registre](captures/12-partie6-s3-v1-v2.png)
+![Partie 6 : v1 et v2 dans le registre](12-partie6-s3-v1-v2.png)
 
 ## Partie 7 — Déploiement de v2, puis retour à v1
 
 Premier déploiement de v2 :
 
-![Partie 7 : déploiement de v2](captures/13-partie7-deploiement-v2.png)
+![Partie 7 : déploiement de v2](13-partie7-deploiement-v2.png)
 
 Retour à v1, sans téléchargement :
 
-![Partie 7 : retour à v1](captures/14-partie7-retour-v1.png)
+![Partie 7 : retour à v1](14-partie7-retour-v1.png)
 
 L'interface avec v2 (capture prise après la partie 8 et l'activation du RAG) :
 
-![Partie 7 : interface avec v2](captures/15-partie7-interface-v2.png)
+![Partie 7 : interface avec v2](15-partie7-interface-v2.png)
 
 **Problème rencontré.** Lors d'un premier retour à v1, le script a retéléchargé le modèle alors qu'il était déjà dans Ollama. Cause probable : avec `set -o pipefail`, `grep -q` s'arrête dès qu'il trouve la ligne, ce qui peut interrompre `ollama list` et faire croire que le modèle est absent. J'ai remplacé `grep -q "^$NOM "` par `grep "^$NOM " > /dev/null` dans `deploy/deployer_modele.sh`, pour que toute la liste soit lue.
 
@@ -116,15 +116,15 @@ Modifications : couleur principale vert canard, bandeau coloré avec sous-titre,
 
 Avant :
 
-![Partie 8 : avant](captures/16-partie8-avant.png)
+![Partie 8 : avant](16-partie8-avant.png)
 
 Après :
 
-![Partie 8 : après](captures/17-partie8-apres.png)
+![Partie 8 : après](17-partie8-apres.png)
 
 Le changement de titre a fait échouer `test_page_accueil`, qui cherchait « LLM Lab ». J'ai mis le test à jour pour qu'il cherche « Assistant de » :
 
-![Partie 8 : test en échec](captures/18-partie8-test-echec.png)
+![Partie 8 : test en échec](18-partie8-test-echec.png)
 
 ---
 

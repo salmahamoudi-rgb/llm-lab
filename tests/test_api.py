@@ -30,7 +30,7 @@ def test_health():
 
 
 def test_page_accueil():
-    r = client.get("/")
+        r = client.get("/")
         assert r.status_code == 200 and "Assistant de" in r.text
 
 
